@@ -2,6 +2,7 @@
 import { cn } from "@/lib/utils";
 
 interface Step {
+  id: "sources" | "chat" | "tools";
   number: string;
   title: string;
   description: string;
@@ -10,25 +11,28 @@ interface Step {
 
 const steps: Step[] = [
   {
+    id: "sources",
     number: "01",
     title: "Gather your material",
     description:
-      "Bring in the PDFs, documents, web pages, or videos you want to learn from. Everything gets read and neatly organized for you.",
+      "Bring in PDFs, notes, web pages, and videos. Keep everything organized and choose which sources stay in context.",
     tags: ["PDF", "Documents", "Web", "Video"],
   },
   {
+    id: "chat",
     number: "02",
     title: "Ask in your own words",
     description:
-      "Ask whatever you need, just like you would a friend. You get clear answers drawn from your own material, with a note of where each one comes from.",
-    tags: ["Natural Q&A", "Source citations"],
+      "Get clear answers drawn from your selected sources with inline citations—or turn on Learning mode to go step by step.",
+    tags: ["Grounded Q&A", "Citations", "Learning mode"],
   },
   {
+    id: "tools",
     number: "03",
     title: "Make it yours",
     description:
-      "Turn everything you have gathered into study guides, flashcards, quizzes, and mind maps — ready whenever you want to review.",
-    tags: ["Study guides", "Flashcards", "Mind maps"],
+      "Turn your notebook into study guides, flashcards, mind maps, and quizzes ready whenever you want to review.",
+    tags: ["Guides", "Flashcards", "Mind maps", "Quizzes"],
   },
 ];
 ---
@@ -50,7 +54,7 @@ const steps: Step[] = [
         From scattered sources to structured understanding
       </h2>
       <p class="mt-3 max-w-xl text-sm leading-6 text-gray-600 md:text-base md:leading-7 dark:text-gray-400">
-        Every notebook keeps your references, questions, and study tools
+        Every notebook keeps your references, conversations, and study tools
         connected in one calm workspace.
       </p>
     </div>
@@ -59,7 +63,7 @@ const steps: Step[] = [
       {steps.map((step, index) => (
         <li
           class={cn(
-            "how-it-works-step flex flex-col justify-between p-6 transition-colors duration-200 hover:bg-gray-50/70 md:py-10 dark:hover:bg-gray-900/35",
+            "how-it-works-step group relative flex flex-col p-6 transition-colors duration-200 hover:bg-gray-50/70 md:py-10 dark:hover:bg-gray-900/35",
             index === 0 && "md:pr-8 md:pl-12 lg:pr-10 lg:pl-12",
             index > 0 && index < steps.length - 1 && "md:px-8 lg:px-10",
             index === steps.length - 1 && "md:pr-12 md:pl-8 lg:pr-12 lg:pl-10",
@@ -67,22 +71,45 @@ const steps: Step[] = [
           data-how-it-works-step
           style={`--reveal-delay: ${index * 0.12}s;`}
         >
-          <div>
-            <span class="inline-flex h-6 min-w-8 items-center justify-center rounded-xs border border-blue-200 bg-blue-50/80 px-2 font-mono text-xs font-semibold tracking-wider text-blue-600 tabular-nums select-none dark:border-blue-900/80 dark:bg-blue-950/70 dark:text-blue-300">
-              {step.number}
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-blue-500 opacity-0 transition-opacity duration-200 group-hover:opacity-100 dark:bg-blue-400"
+          />
+
+          <div class="flex items-center justify-between gap-3">
+            <span class="flex size-8 items-center justify-center rounded-xs border border-blue-200/80 bg-blue-50 text-blue-600 transition-colors duration-200 group-hover:border-blue-300 group-hover:bg-blue-100/80 dark:border-blue-900/80 dark:bg-blue-950/60 dark:text-blue-400 dark:group-hover:border-blue-800 dark:group-hover:bg-blue-900/50">
+              {step.id === "sources" && (
+                <svg viewBox="0 0 24 24" fill="currentColor" class="size-4">
+                  <path d="M21 8V20.9932C21 21.5501 20.5552 22 20.0066 22H3.9934C3.44495 22 3 21.556 3 21.0082V2.9918C3 2.45531 3.4487 2 4.00221 2H14.9968L21 8ZM19 9H14V4H5V20H19V9ZM8 7H11V9H8V7ZM8 11H16V13H8V11ZM8 15H16V17H8V15Z"></path>
+                </svg>
+              )}
+              {step.id === "chat" && (
+                <svg viewBox="0 0 24 24" fill="currentColor" class="size-4">
+                  <path d="M5.76282 17H20V5H4V18.3851L5.76282 17ZM6.45455 19L2 22.5V4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V18C22 18.5523 21.5523 19 21 19H6.45455Z"></path>
+                </svg>
+              )}
+              {step.id === "tools" && (
+                <svg viewBox="0 0 24 24" fill="currentColor" class="size-4">
+                  <path d="M5.32943 3.27158C6.56252 2.8332 7.9923 3.10749 8.97927 4.09446C10.1002 5.21537 10.3019 6.90741 9.5843 8.23385L20.293 18.9437L18.8788 20.3579L8.16982 9.64875C6.84325 10.3669 5.15069 10.1654 4.02952 9.04421C3.04227 8.05696 2.7681 6.62665 3.20701 5.39332L5.44373 7.63C6.02952 8.21578 6.97927 8.21578 7.56505 7.63C8.15084 7.04421 8.15084 6.09446 7.56505 5.50868L5.32943 3.27158ZM15.6968 5.15512L18.8788 3.38736L20.293 4.80157L18.5252 7.98355L16.7574 8.3371L14.6361 10.4584L13.2219 9.04421L15.3432 6.92289L15.6968 5.15512ZM8.97927 13.2868L10.3935 14.7011L5.09018 20.0044C4.69966 20.3949 4.06649 20.3949 3.67597 20.0044C3.31334 19.6417 3.28744 19.0699 3.59826 18.6774L3.67597 18.5902L8.97927 13.2868Z"></path>
+                </svg>
+              )}
             </span>
 
-            <h3 class="mt-5 text-lg font-semibold tracking-tight text-gray-900 dark:text-white">
-              {step.title}
-            </h3>
-            <p class="mt-2.5 text-sm leading-6 text-gray-600 dark:text-gray-400">
-              {step.description}
-            </p>
+            <span class="font-mono text-xs font-semibold tracking-wider text-gray-400 tabular-nums transition-colors duration-200 select-none group-hover:text-blue-500 dark:text-gray-500 dark:group-hover:text-blue-400">
+              {step.number}
+            </span>
           </div>
 
-          <div class="mt-6 flex flex-wrap gap-1.5">
+          <h3 class="mt-5 text-lg font-semibold tracking-tight text-gray-900 dark:text-white">
+            {step.title}
+          </h3>
+          <p class="mt-2.5 text-sm leading-6 text-gray-600 dark:text-gray-400">
+            {step.description}
+          </p>
+
+          <div class="mt-5 flex flex-wrap gap-1.5 select-none">
             {step.tags.map((tag) => (
-              <span class="rounded-xs border border-gray-200 bg-white px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:border-gray-800 dark:bg-gray-900/70 dark:text-gray-400">
+              <span class="rounded-xs border border-gray-200 bg-gray-50/70 px-2 py-0.5 text-[11px] font-medium text-gray-600 select-none dark:border-gray-800 dark:bg-gray-900/70 dark:text-gray-400">
                 {tag}
               </span>
             ))}
@@ -109,7 +136,7 @@ const steps: Step[] = [
 <script>
   const initHowItWorksReveal = () => {
     const steps = document.querySelectorAll<HTMLElement>(
-      "[data-how-it-works-step]",
+      "[data-how-it-works-step]:not([data-reveal-initialized])",
     );
     if (!steps.length) return;
 
@@ -118,7 +145,10 @@ const steps: Step[] = [
     ).matches;
 
     if (reduceMotion) {
-      steps.forEach((step) => step.classList.add("is-visible"));
+      steps.forEach((step) => {
+        step.dataset.revealInitialized = "true";
+        step.classList.add("is-visible");
+      });
       return;
     }
 
@@ -134,7 +164,10 @@ const steps: Step[] = [
       { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
     );
 
-    steps.forEach((step) => observer.observe(step));
+    steps.forEach((step) => {
+      step.dataset.revealInitialized = "true";
+      observer.observe(step);
+    });
   };
 
   initHowItWorksReveal();

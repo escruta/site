@@ -1,6 +1,7 @@
 ---
-import { cn } from "@/lib/utils";
 import type { HTMLAttributes } from "astro/types";
+
+import { cn } from "@/lib/utils";
 
 type ButtonVariant = "primary" | "secondary";
 
@@ -53,16 +54,14 @@ const hasDefault = Astro.slots.has("default");
   aria-label={ariaLabel}
   {...rest}
 >
-  {
-    hasIcon && (
-      <span
-        class={cn("flex items-center justify-center", iconSizeStyles[size], {
-          "mr-2": hasDefault,
-        })}
-      >
-        <slot name="icon" />
-      </span>
-    )
-  }
+  {hasIcon && (
+    <span
+      class={cn("flex items-center justify-center", iconSizeStyles[size], {
+        "mr-2": hasDefault,
+      })}
+    >
+      <slot name="icon" />
+    </span>
+  )}
   <slot />
 </button>

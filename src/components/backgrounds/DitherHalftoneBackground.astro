@@ -277,9 +277,7 @@
         const threshold = (bayer4[r % 4][c % 4] + 0.5) / 16;
         const levels = 5;
         const scaled = t * levels;
-        const level =
-          Math.floor(scaled) +
-          (scaled - Math.floor(scaled) > threshold ? 1 : 0);
+        const level = Math.floor(scaled) + (scaled - Math.floor(scaled) > threshold ? 1 : 0);
         const dotLevel = Math.min(1, level / levels);
         if (dotLevel <= 0) continue;
 
@@ -298,9 +296,7 @@
     if (root.dataset.initialized) return;
     root.dataset.initialized = "true";
 
-    const canvas = root.querySelector<HTMLCanvasElement>(
-      "[data-dither-canvas]",
-    );
+    const canvas = root.querySelector<HTMLCanvasElement>("[data-dither-canvas]");
     if (!canvas) return;
 
     const gl = canvas.getContext("webgl", {
@@ -499,9 +495,7 @@
   }
 
   function initAll() {
-    document
-      .querySelectorAll<HTMLElement>("[data-dither-halftone]")
-      .forEach(initDitherHalftone);
+    document.querySelectorAll<HTMLElement>("[data-dither-halftone]").forEach(initDitherHalftone);
   }
 
   initAll();

@@ -94,12 +94,7 @@
         const x = (cx + cy) * CELL_PX * INV_SQRT2;
         const y = (cy - cx) * CELL_PX * INV_SQRT2;
 
-        if (
-          x < -CELL_PX ||
-          x > width + CELL_PX ||
-          y < minY - CELL_PX ||
-          y > height + CELL_PX
-        ) {
+        if (x < -CELL_PX || x > width + CELL_PX || y < minY - CELL_PX || y > height + CELL_PX) {
           continue;
         }
 
@@ -151,22 +146,14 @@
     if (root.dataset.initialized) return;
     root.dataset.initialized = "true";
 
-    const canvas = root.querySelector<HTMLCanvasElement>(
-      "[data-simple-halftone-canvas]",
-    );
+    const canvas = root.querySelector<HTMLCanvasElement>("[data-simple-halftone-canvas]");
     if (!canvas) return;
 
     const getIsDark = () => document.documentElement.classList.contains("dark");
 
     const draw = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      renderSimpleHalftone(
-        canvas,
-        root.clientWidth,
-        root.clientHeight,
-        dpr,
-        getIsDark(),
-      );
+      renderSimpleHalftone(canvas, root.clientWidth, root.clientHeight, dpr, getIsDark());
     };
 
     draw();
@@ -182,9 +169,7 @@
   }
 
   function initAll() {
-    document
-      .querySelectorAll<HTMLElement>("[data-simple-halftone]")
-      .forEach(initSimpleHalftone);
+    document.querySelectorAll<HTMLElement>("[data-simple-halftone]").forEach(initSimpleHalftone);
   }
 
   initAll();

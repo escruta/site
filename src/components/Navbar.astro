@@ -1,14 +1,15 @@
 ---
+import { cn } from "@/lib/utils";
+
+import { repoUrl } from "../lib/config";
 import Logotype from "./Logotype.astro";
 import Button from "./ui/Button.astro";
-import { repoUrl } from "../lib/config";
-import { cn } from "@/lib/utils";
 ---
 
 <div data-navbar>
   <nav
     class={cn(
-      "fixed z-50 w-full border-b backdrop-blur-lg transition-all duration-200 px-0 md:px-6",
+      "fixed z-50 w-full border-b px-0 backdrop-blur-lg transition-all duration-200 md:px-6",
       "border-gray-200 bg-white/85 dark:border-gray-800 dark:bg-gray-950/85",
     )}
   >
@@ -23,12 +24,7 @@ import { cn } from "@/lib/utils";
         <div class="hidden items-center gap-2 lg:flex">
           <a href={repoUrl} target="_blank" rel="noopener noreferrer">
             <Button variant="secondary">
-              <svg
-                slot="icon"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                class="size-4"
-              >
+              <svg slot="icon" viewBox="0 0 24 24" fill="currentColor" class="size-4">
                 <path d="M23 12L15.9289 19.0711L14.5147 17.6569L20.1716 12L14.5147 6.34317L15.9289 4.92896L23 12ZM3.82843 12L9.48528 17.6569L8.07107 19.0711L1 12L8.07107 4.92896L9.48528 6.34317L3.82843 12Z"></path>
               </svg>
               View source
@@ -50,10 +46,7 @@ import { cn } from "@/lib/utils";
               fill="currentColor"
               viewBox="0 0 24 24"
             >
-              <path
-                data-icon-closed
-                d="M3 4H21V6H3V4ZM3 11H21V13H3V11ZM3 18H21V20H3V18Z"
-              ></path>
+              <path data-icon-closed d="M3 4H21V6H3V4ZM3 11H21V13H3V11ZM3 18H21V20H3V18Z"></path>
               <path
                 data-icon-open
                 class="hidden"
@@ -65,21 +58,16 @@ import { cn } from "@/lib/utils";
           <div
             data-menu
             class={cn(
-              "absolute top-full right-0 z-50 mt-2 w-56 overflow-hidden rounded-xs border shadow-lg origin-top-right",
+              "absolute top-full right-0 z-50 mt-2 w-56 origin-top-right overflow-hidden rounded-xs border shadow-lg",
               "transition-all duration-200 ease-out",
-              "opacity-0 scale-95 -translate-y-2 pointer-events-none",
+              "pointer-events-none -translate-y-2 scale-95 opacity-0",
               "border-gray-200 bg-white shadow-black/10 dark:border-gray-700 dark:bg-gray-900 dark:shadow-black/30",
             )}
           >
             <div class="p-3">
               <a href={repoUrl} target="_blank" rel="noopener noreferrer">
                 <Button variant="secondary" class="w-full">
-                  <svg
-                    slot="icon"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    class="size-4"
-                  >
+                  <svg slot="icon" viewBox="0 0 24 24" fill="currentColor" class="size-4">
                     <path d="M23 12L15.9289 19.0711L14.5147 17.6569L20.1716 12L14.5147 6.34317L15.9289 4.92896L23 12ZM3.82843 12L9.48528 17.6569L8.07107 19.0711L1 12L8.07107 4.92896L9.48528 6.34317L3.82843 12Z"></path>
                   </svg>
                   View source

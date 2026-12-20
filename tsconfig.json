@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": ["src/**/*", "astro.config.ts"],
+  "include": ["src/**/*", "astro.config.ts", "cloudflare.config.ts"],
   "compilerOptions": {
     "strict": true,
     "paths": {

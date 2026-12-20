@@ -2,7 +2,3 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
-
-overrides:
-  workerd: 1.20261102.1
-  miniflare: 5.20261102.0-beta

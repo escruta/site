@@ -4,7 +4,7 @@
   style="animation: fade-in 1s ease-out 0.15s both"
   class="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
 >
-  <div class="halftone-ambient-glow absolute -bottom-24 left-1/2 h-56 w-[70%] -translate-x-1/2 rounded-full bg-blue-300/20 blur-[100px] dark:bg-blue-600/15"></div>
+  <div class="halftone-ambient-glow absolute -bottom-24 left-1/2 h-56 w-[70%] -translate-x-1/2 bg-blue-300/20 blur-[100px] dark:bg-blue-600/15"></div>
   <canvas data-halftone-glow-canvas class="block h-full w-full"></canvas>
 </div>
 
@@ -61,14 +61,6 @@
       return (bayer4(a * 0.5) * 0.25 + bayer2(a)) + (0.5 / 64.0);
     }
 
-    vec2 rot45(vec2 p) {
-      return vec2(p.x - p.y, p.x + p.y) * 0.70710678118;
-    }
-
-    vec2 unrot45(vec2 p) {
-      return vec2(p.x + p.y, p.y - p.x) * 0.70710678118;
-    }
-
     float computeField(vec2 uv) {
       float aspect = u_resolution.x / max(u_resolution.y, 1.0);
       float isWide = smoothstep(1.1, 2.2, aspect);
@@ -107,11 +99,11 @@
     void main() {
       float cellPx = 8.5 * u_dpr;
 
-      vec2 gridPos = rot45(gl_FragCoord.xy) / cellPx;
+      vec2 gridPos = gl_FragCoord.xy / cellPx;
       vec2 cellId = floor(gridPos);
       vec2 cellLocal = fract(gridPos) - 0.5;
 
-      vec2 cellCenterPx = unrot45((cellId + 0.5) * cellPx);
+      vec2 cellCenterPx = (cellId + 0.5) * cellPx;
       vec2 cellUV = cellCenterPx / u_resolution;
 
       float intensity = computeField(cellUV);
@@ -120,15 +112,15 @@
         return;
       }
 
-      // Same 8x8 Bayer ordered halftone dot screen as the Hero
+      // Same 8x8 Bayer ordered halftone square screen as the Hero
       float bayer = bayer8(mod(cellId, 8.0));
       float levels = 4.0;
       float scaled = intensity * levels;
       float quantized = floor(scaled) + step(bayer, fract(scaled));
       float dotLevel = clamp(quantized / levels, 0.0, 1.0);
 
-      float radius = sqrt(dotLevel) * 0.40;
-      float dist = length(cellLocal);
+      float radius = sqrt(dotLevel) * 0.36;
+      float dist = max(abs(cellLocal.x), abs(cellLocal.y));
       float aa = 1.2 / cellPx;
       float dotMask = (dotLevel > 0.001)
         ? (1.0 - smoothstep(radius - aa, radius + aa, dist))
@@ -232,8 +224,8 @@
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const x = c * step + (r % 2 === 1 ? step * 0.5 : 0);
-        const y = r * step * 0.86;
+        const x = c * step + step * 0.5;
+        const y = r * step + step * 0.5;
         const uvX = x / Math.max(width, 1);
         const uvY = 1 - y / Math.max(height, 1);
         const dx = (uvX - 0.5) * 1.65;
@@ -248,13 +240,11 @@
         const dotLevel = Math.min(1, level / levels);
         if (dotLevel <= 0) continue;
 
-        const radius = Math.sqrt(dotLevel) * step * 0.34;
+        const halfSize = Math.sqrt(dotLevel) * step * 0.31;
         ctx.fillStyle = isDark
           ? `rgba(56, 165, 253, ${0.26 + dotLevel * 0.36})`
           : `rgba(3, 136, 252, ${0.2 + dotLevel * 0.28})`;
-        ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(x - halfSize, y - halfSize, halfSize * 2, halfSize * 2);
       }
     }
   }

@@ -1,6 +1,8 @@
 ---
 import { cn } from "@/lib/utils";
 
+import GridNode from "./ui/GridNode.astro";
+
 interface Step {
   id: "sources" | "chat" | "tools";
   number: string;
@@ -45,7 +47,10 @@ const steps: Step[] = [
     "border-t border-gray-200 dark:border-gray-800",
   )}
 >
-  <div class="mx-auto w-full max-w-6xl border-x-0 border-gray-200 md:border-x dark:border-gray-800">
+  <div class="relative mx-auto w-full max-w-6xl border-x-0 border-gray-200 md:border-x dark:border-gray-800">
+    <GridNode class="-top-[3px] -left-[3px]" />
+    <GridNode class="-top-[3px] -right-[3px]" />
+
     <div class="px-6 py-12 md:px-12 md:py-14">
       <p class="text-xs font-semibold tracking-[0.18em] text-blue-500 uppercase select-none dark:text-blue-400">
         Workflow
@@ -59,7 +64,12 @@ const steps: Step[] = [
       </p>
     </div>
 
-    <ol class="grid grid-cols-1 divide-y divide-gray-200 border-t border-gray-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-gray-800 dark:border-gray-800">
+    <ol class="relative grid grid-cols-1 divide-y divide-gray-200 border-t border-gray-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-gray-800 dark:border-gray-800">
+      <GridNode class="-top-[3px] -left-[3px]" />
+      <GridNode class="-top-[3px] -right-[3px]" />
+      <GridNode class="-top-[3px] left-1/3 -ml-[3px]" />
+      <GridNode class="-top-[3px] left-2/3 -ml-[3px]" />
+
       {steps.map((step, index) => (
         <li
           class={cn(

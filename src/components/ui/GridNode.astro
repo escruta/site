@@ -1,0 +1,15 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+---
+
+<span
+  aria-hidden="true"
+  class:list={[
+    "pointer-events-none absolute z-20 hidden size-[5px] rounded-[1px] border border-gray-300 bg-white select-none md:block dark:border-gray-700 dark:bg-gray-950",
+    className,
+  ]}
+></span>

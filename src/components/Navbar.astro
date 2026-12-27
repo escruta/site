@@ -14,6 +14,15 @@ import GridNode from "./ui/GridNode.astro";
       "border-gray-200 bg-white/85 dark:border-gray-800 dark:bg-gray-950/85",
     )}
   >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 hidden md:block"
+      style="--hero-side-width: max(1.5rem, calc((100% - 72rem) / 2))"
+    >
+      <GridNode class="-bottom-[3px]" style="left: calc(var(--hero-side-width) / 2 - 2px);" />
+      <GridNode class="-bottom-[3px]" style="right: calc(var(--hero-side-width) / 2 - 2px);" />
+    </div>
+
     <div class="relative mx-auto flex w-full max-w-6xl items-center justify-between border-x-0 border-gray-200 px-6 py-6 md:border-x md:px-12 dark:border-gray-800">
       <GridNode class="-bottom-[3px] -left-[3px]" />
       <GridNode class="-right-[3px] -bottom-[3px]" />

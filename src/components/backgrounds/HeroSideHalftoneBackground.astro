@@ -1,0 +1,557 @@
+---
+import GridNode from "../ui/GridNode.astro";
+---
+
+<div
+  aria-hidden="true"
+  data-hero-side-halftone
+  style="--hero-side-width: max(1.5rem, calc((100% - 72rem) / 2))"
+  class="pointer-events-none absolute inset-0 hidden justify-between select-none md:flex"
+>
+  <div class="relative h-full" style="width: var(--hero-side-width)">
+    <div class="absolute inset-y-0 right-0 w-1/2 border-l border-gray-200 dark:border-gray-800">
+      <canvas
+        data-hero-side-canvas
+        class="block size-full"
+        style="animation: fade-in 1.2s ease-out 0.35s both"
+      ></canvas>
+      <GridNode class="-bottom-[3px] -left-[3px]" />
+    </div>
+  </div>
+
+  <div class="relative h-full" style="width: var(--hero-side-width)">
+    <div class="absolute inset-y-0 left-0 w-1/2 border-r border-gray-200 dark:border-gray-800">
+      <canvas
+        data-hero-side-canvas
+        class="block size-full"
+        style="animation: fade-in 1.2s ease-out 0.35s both"
+      ></canvas>
+      <GridNode class="-right-[3px] -bottom-[3px]" />
+    </div>
+  </div>
+</div>
+
+<script>
+  const VERTEX_SHADER = `
+    attribute vec2 a_position;
+    void main() {
+      gl_Position = vec4(a_position, 0.0, 1.0);
+    }
+  `;
+
+  const FRAGMENT_SHADER = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+    #else
+      precision mediump float;
+    #endif
+
+    uniform vec2 u_resolution;
+    uniform float u_dpr;
+    uniform float u_time;
+    uniform float u_isDark;
+    uniform float u_fieldLeft;
+    uniform float u_fieldTop;
+    uniform float u_fieldWidth;
+    uniform float u_fieldHeight;
+
+    vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec3 permute(vec3 x) { return mod289(((x * 34.0) + 1.0) * x); }
+
+    float snoise(vec2 v) {
+      const vec4 C = vec4(
+        0.211324865405187,
+        0.366025403784439,
+       -0.577350269189626,
+        0.024390243902439
+      );
+      vec2 i  = floor(v + dot(v, C.yy));
+      vec2 x0 = v - i + dot(i, C.xx);
+      vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+      vec4 x12 = x0.xyxy + C.xxzz;
+      x12.xy -= i1;
+      i = mod289(i);
+      vec3 p = permute(
+        permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0)
+      );
+      vec3 m = max(
+        0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)),
+        0.0
+      );
+      m = m * m;
+      m = m * m;
+      vec3 x = 2.0 * fract(p * C.www) - 1.0;
+      vec3 h = abs(x) - 0.5;
+      vec3 ox = floor(x + 0.5);
+      vec3 a0 = x - ox;
+      m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+      vec3 g;
+      g.x = a0.x * x0.x + h.x * x0.y;
+      g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+      return 130.0 * dot(m, g);
+    }
+
+    float fbm(vec2 p) {
+      float value = 0.0;
+      float amp = 0.55;
+      for (int i = 0; i < 3; i++) {
+        value += amp * snoise(p);
+        p = p * 2.03 + vec2(17.3, 9.7);
+        amp *= 0.5;
+      }
+      return value;
+    }
+
+    float bayer2(vec2 a) {
+      a = floor(a + 0.001);
+      return fract(a.x * 0.5 + a.y * a.y * 0.75);
+    }
+
+    float bayer4(vec2 a) {
+      return bayer2(a * 0.5) * 0.25 + bayer2(a);
+    }
+
+    float bayer8(vec2 a) {
+      return (bayer4(a * 0.5) * 0.25 + bayer2(a)) + (0.5 / 64.0);
+    }
+
+    // Same halftone field as the Hero background, extended past its side edges
+    float computeField(vec2 uv) {
+      float aspect = u_fieldWidth / max(u_fieldHeight, 1.0);
+      float isWide = smoothstep(0.55, 1.05, aspect);
+      vec2 p = vec2((uv.x - 0.5) * aspect, uv.y);
+
+      float n1 = fbm(p * 1.35 + vec2(u_time * 0.05, -u_time * 0.025));
+      float n2 = snoise(p * 2.6 - vec2(u_time * 0.075, u_time * 0.035));
+
+      float sideSwell = pow(abs(uv.x - 0.5) * 2.0, 1.7) * mix(0.11, 0.16, isWide);
+      float baseHorizon = mix(0.29, 0.39, isWide);
+      float horizon = baseHorizon + sideSwell
+        + 0.055 * sin(uv.x * 4.2 + u_time * 0.35)
+        + 0.035 * cos(uv.x * 7.6 - u_time * 0.22)
+        + n1 * 0.14;
+
+      float verticalMask = smoothstep(horizon + 0.16, 0.0, uv.y);
+
+      float textCenterY = mix(0.50, 0.64, isWide);
+      vec2 textOffset = vec2(
+        (uv.x - 0.5) * mix(1.05, 1.4, isWide),
+        (uv.y - textCenterY) * mix(1.65, 2.2, isWide)
+      );
+      float textClearance = smoothstep(0.28, 0.78, length(textOffset));
+
+      float contour = 0.5 + 0.5 * sin(n1 * 5.0 + n2 * 1.5 - uv.y * 5.4 + u_time * 0.38);
+      float bottomAnchor = smoothstep(mix(0.20, 0.26, isWide), 0.0, uv.y) * 0.28;
+
+      float field = (verticalMask * (0.38 + 0.62 * contour) + bottomAnchor)
+        * mix(0.28, 1.0, textClearance);
+
+      return clamp(field, 0.0, 1.0);
+    }
+
+    void main() {
+      float cellPx = 8.5 * u_dpr;
+
+      vec2 fragCss = gl_FragCoord.xy / u_dpr;
+      float panelHeightCss = u_resolution.y / u_dpr;
+      float fieldX = fragCss.x - u_fieldLeft;
+      float fieldYFromTop = (panelHeightCss - fragCss.y) - u_fieldTop;
+      vec2 fieldPx = vec2(fieldX * u_dpr, (u_fieldHeight - fieldYFromTop) * u_dpr);
+
+      vec2 gridPos = fieldPx / cellPx;
+      vec2 cellId = floor(gridPos);
+      vec2 cellLocal = fract(gridPos) - 0.5;
+
+      vec2 cellCenterCss = (cellId + 0.5) * 8.5;
+      vec2 cellUV = vec2(cellCenterCss.x / u_fieldWidth, cellCenterCss.y / u_fieldHeight);
+
+      float intensity = computeField(cellUV);
+      if (intensity <= 0.004) {
+        gl_FragColor = vec4(0.0);
+        return;
+      }
+
+      float bayer = bayer8(mod(cellId, 8.0));
+      float levels = 4.0;
+      float scaled = intensity * levels;
+      float quantized = floor(scaled) + step(bayer, fract(scaled));
+      float dotLevel = clamp(quantized / levels, 0.0, 1.0);
+
+      float radius = sqrt(dotLevel) * 0.38;
+      float dist = max(abs(cellLocal.x), abs(cellLocal.y));
+      float aa = 1.2 / cellPx;
+      float dotMask = (dotLevel > 0.001)
+        ? (1.0 - smoothstep(radius - aa, radius + aa, dist))
+        : 0.0;
+
+      // Neutral gray ramp matching Escruta's gray tokens
+      vec3 lightLow  = vec3(0.753, 0.753, 0.753); // #c0c0c0 (gray-300)
+      vec3 lightMid  = vec3(0.627, 0.627, 0.627); // #a0a0a0 (gray-400)
+      vec3 lightHigh = vec3(0.376, 0.376, 0.376); // #606060 (gray-600)
+
+      vec3 darkLow   = vec3(0.251, 0.251, 0.251); // #404040 (gray-700)
+      vec3 darkMid   = vec3(0.376, 0.376, 0.376); // #606060 (gray-600)
+      vec3 darkHigh  = vec3(0.627, 0.627, 0.627); // #a0a0a0 (gray-400)
+
+      vec3 lightCol = (dotLevel < 0.5)
+        ? mix(lightLow, lightMid, dotLevel * 2.0)
+        : mix(lightMid, lightHigh, (dotLevel - 0.5) * 2.0);
+
+      vec3 darkCol = (dotLevel < 0.5)
+        ? mix(darkLow, darkMid, dotLevel * 2.0)
+        : mix(darkMid, darkHigh, (dotLevel - 0.5) * 2.0);
+
+      vec3 color = mix(lightCol, darkCol, u_isDark);
+      float baseAlpha = mix(
+        mix(0.18, 0.42, dotLevel),
+        mix(0.24, 0.50, dotLevel),
+        u_isDark
+      );
+
+      float alpha = dotMask * baseAlpha;
+      gl_FragColor = vec4(color * alpha, alpha);
+    }
+  `;
+
+  function compileShader(
+    gl: WebGLRenderingContext,
+    type: number,
+    source: string,
+  ): WebGLShader | null {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      gl.deleteShader(shader);
+      return null;
+    }
+    return shader;
+  }
+
+  function createProgram(
+    gl: WebGLRenderingContext,
+    vsSource: string,
+    fsSource: string,
+  ): WebGLProgram | null {
+    const vs = compileShader(gl, gl.VERTEX_SHADER, vsSource);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSource);
+    if (!vs || !fs) return null;
+
+    const program = gl.createProgram();
+    if (!program) return null;
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      return null;
+    }
+    return program;
+  }
+
+  function renderFallback2D(
+    canvas: HTMLCanvasElement,
+    width: number,
+    height: number,
+    dpr: number,
+    isDark: boolean,
+    field: { left: number; top: number; width: number; height: number },
+  ) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    canvas.width = Math.max(1, Math.floor(width * dpr));
+    canvas.height = Math.max(1, Math.floor(height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const bayer4 = [
+      [0, 8, 2, 10],
+      [12, 4, 14, 6],
+      [3, 11, 1, 9],
+      [15, 7, 13, 5],
+    ];
+
+    const step = 9;
+    const cols = Math.ceil(width / step) + 2;
+    const rows = Math.ceil(height / step) + 2;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = c * step + step * 0.5;
+        const y = r * step + step * 0.5;
+        const uvX = (x - field.left) / field.width;
+        const uvY = 1 - (y - field.top) / field.height;
+        const sideSwell = Math.pow(Math.abs(uvX - 0.5) * 2, 1.55) * 0.16;
+        const horizon = 0.42 + sideSwell + 0.05 * Math.sin(uvX * 4.5);
+        const t = Math.max(0, Math.min(1, (horizon - uvY) / 0.45));
+        if (t <= 0) continue;
+
+        const threshold = (bayer4[r % 4][c % 4] + 0.5) / 16;
+        const levels = 5;
+        const scaled = t * levels;
+        const level = Math.floor(scaled) + (scaled - Math.floor(scaled) > threshold ? 1 : 0);
+        const dotLevel = Math.min(1, level / levels);
+        if (dotLevel <= 0) continue;
+
+        const halfSize = Math.sqrt(dotLevel) * step * 0.33;
+        ctx.fillStyle = isDark
+          ? `rgba(160, 160, 160, ${0.18 + dotLevel * 0.32})`
+          : `rgba(96, 96, 96, ${0.16 + dotLevel * 0.3})`;
+        ctx.fillRect(x - halfSize, y - halfSize, halfSize * 2, halfSize * 2);
+      }
+    }
+  }
+
+  function initHeroSideHalftone(root: HTMLElement) {
+    if (root.dataset.initialized) return;
+    root.dataset.initialized = "true";
+
+    const canvases = Array.from(
+      root.querySelectorAll<HTMLCanvasElement>("[data-hero-side-canvas]"),
+    );
+    if (!canvases.length) return;
+
+    const getIsDark = () => document.documentElement.classList.contains("dark");
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const hostSection = root.closest("section") ?? root;
+
+    const getFieldRect = () =>
+      hostSection.querySelector<HTMLElement>("[data-dither-halftone]")?.getBoundingClientRect() ??
+      null;
+
+    const getFieldMetrics = (canvas: HTMLCanvasElement) => {
+      const fieldRect = getFieldRect();
+      if (!fieldRect || !fieldRect.width || !fieldRect.height) return null;
+      const canvasRect = canvas.getBoundingClientRect();
+      if (!canvasRect.width || !canvasRect.height) return null;
+      return {
+        left: fieldRect.left - canvasRect.left,
+        top: fieldRect.top - canvasRect.top,
+        width: fieldRect.width,
+        height: fieldRect.height,
+      };
+    };
+
+    interface Renderer {
+      resize: () => void;
+      render: (timeSec: number, isDark: boolean) => void;
+      isFallback: boolean;
+    }
+
+    const renderers: Renderer[] = [];
+
+    for (const canvas of canvases) {
+      const gl = canvas.getContext("webgl", {
+        alpha: true,
+        antialias: false,
+        premultipliedAlpha: true,
+        powerPreference: "low-power",
+      });
+
+      let width = 0;
+      let height = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let field: { left: number; top: number; width: number; height: number } | null = null;
+
+      const resizeGeometry = () => {
+        const rect = canvas.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        field = getFieldMetrics(canvas);
+      };
+
+      if (!gl) {
+        const fallbackRenderer: Renderer = {
+          isFallback: true,
+          resize: () => {
+            resizeGeometry();
+            if (field) renderFallback2D(canvas, width, height, dpr, getIsDark(), field);
+          },
+          render: () => {},
+        };
+        fallbackRenderer.resize();
+        renderers.push(fallbackRenderer);
+        continue;
+      }
+
+      const program = createProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
+      if (!program) {
+        const fallbackRenderer: Renderer = {
+          isFallback: true,
+          resize: () => {
+            resizeGeometry();
+            if (field) renderFallback2D(canvas, width, height, dpr, getIsDark(), field);
+          },
+          render: () => {},
+        };
+        fallbackRenderer.resize();
+        renderers.push(fallbackRenderer);
+        continue;
+      }
+
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+        gl.STATIC_DRAW,
+      );
+
+      const aPosition = gl.getAttribLocation(program, "a_position");
+      const uResolution = gl.getUniformLocation(program, "u_resolution");
+      const uDpr = gl.getUniformLocation(program, "u_dpr");
+      const uTime = gl.getUniformLocation(program, "u_time");
+      const uIsDark = gl.getUniformLocation(program, "u_isDark");
+      const uFieldLeft = gl.getUniformLocation(program, "u_fieldLeft");
+      const uFieldTop = gl.getUniformLocation(program, "u_fieldTop");
+      const uFieldWidth = gl.getUniformLocation(program, "u_fieldWidth");
+      const uFieldHeight = gl.getUniformLocation(program, "u_fieldHeight");
+
+      gl.useProgram(program);
+      gl.enableVertexAttribArray(aPosition);
+      gl.vertexAttribPointer(aPosition, 2, gl.FLOAT, false, 0, 0);
+
+      const renderer: Renderer = {
+        isFallback: false,
+        resize: () => {
+          resizeGeometry();
+          const nextW = Math.max(1, Math.floor(width * dpr));
+          const nextH = Math.max(1, Math.floor(height * dpr));
+          if (canvas.width !== nextW || canvas.height !== nextH) {
+            canvas.width = nextW;
+            canvas.height = nextH;
+          }
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        },
+        render: (timeSec: number, isDark: boolean) => {
+          if (!width || !height || !field) return;
+
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+
+          gl.uniform2f(uResolution, canvas.width, canvas.height);
+          gl.uniform1f(uDpr, dpr);
+          gl.uniform1f(uTime, timeSec);
+          gl.uniform1f(uIsDark, isDark ? 1.0 : 0.0);
+          gl.uniform1f(uFieldLeft, field.left);
+          gl.uniform1f(uFieldTop, field.top);
+          gl.uniform1f(uFieldWidth, field.width);
+          gl.uniform1f(uFieldHeight, field.height);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        },
+      };
+
+      renderer.resize();
+      renderers.push(renderer);
+    }
+
+    const hasAnimatedRenderers = renderers.some((renderer) => !renderer.isFallback);
+    let isDark = getIsDark();
+    let isVisible = true;
+    let rafId = 0;
+    let startTime = performance.now();
+    let elapsedPaused = 3.2;
+
+    const resizeAll = () => renderers.forEach((renderer) => renderer.resize());
+    const renderAll = (timeSec: number, dark: boolean) =>
+      renderers.forEach((renderer) => renderer.render(timeSec, dark));
+
+    function tick(now: number) {
+      rafId = 0;
+      if (!isVisible || document.hidden || motionQuery.matches) return;
+      const t = (now - startTime) * 0.001 + elapsedPaused;
+      renderAll(t, isDark);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startLoop() {
+      if (!hasAnimatedRenderers) return;
+      if (motionQuery.matches) {
+        renderAll(elapsedPaused, isDark);
+        return;
+      }
+      if (!rafId && isVisible && !document.hidden) {
+        startTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function stopLoop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        elapsedPaused += (performance.now() - startTime) * 0.001;
+      }
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+      resizeAll();
+      if (motionQuery.matches || !rafId) {
+        renderAll(elapsedPaused, isDark);
+      }
+    });
+    resizeObserver.observe(root);
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.01 },
+    );
+    intersectionObserver.observe(root);
+
+    const themeObserver = new MutationObserver(() => {
+      const nextDark = getIsDark();
+      if (nextDark !== isDark) {
+        isDark = nextDark;
+        renderers.forEach((renderer) => {
+          if (renderer.isFallback) renderer.resize();
+        });
+        if (motionQuery.matches || !rafId) {
+          renderAll(elapsedPaused, isDark);
+        }
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    });
+
+    motionQuery.addEventListener("change", () => {
+      if (motionQuery.matches) {
+        stopLoop();
+        renderAll(elapsedPaused, isDark);
+      } else {
+        startLoop();
+      }
+    });
+
+    resizeAll();
+    startLoop();
+  }
+
+  function initAll() {
+    document
+      .querySelectorAll<HTMLElement>("[data-hero-side-halftone]")
+      .forEach(initHeroSideHalftone);
+  }
+
+  initAll();
+  document.addEventListener("astro:after-swap", initAll);
+</script>

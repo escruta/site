@@ -2,6 +2,12 @@
 import { cn } from "@/lib/utils";
 
 import { repoUrl } from "../lib/config";
+import CodeIcon from "./icons/CodeIcon.astro";
+import DarkIcon from "./icons/DarkIcon.astro";
+import LaptopIcon from "./icons/LaptopIcon.astro";
+import LightIcon from "./icons/LightIcon.astro";
+import PhoneIcon from "./icons/PhoneIcon.astro";
+import TabletIcon from "./icons/TabletIcon.astro";
 import Logotype from "./Logotype.astro";
 import Button from "./ui/Button.astro";
 import GridNode from "./ui/GridNode.astro";
@@ -34,12 +40,24 @@ import GridNode from "./ui/GridNode.astro";
       </div>
 
       <div class="flex items-center gap-2">
+        <button
+          type="button"
+          data-theme-button
+          aria-label="Change theme"
+          title="Change theme"
+          class="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xs border border-transparent bg-transparent p-2.5 text-gray-600 transition-[background-color,border-color,color,box-shadow] duration-150 select-none hover:bg-gray-100 hover:text-gray-900 focus-visible:border-blue-500/70 focus-visible:ring-2 focus-visible:ring-blue-500/25 focus-visible:outline-none active:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100 dark:focus-visible:border-blue-400/70 dark:focus-visible:ring-blue-400/25 dark:active:bg-gray-700"
+        >
+          <LaptopIcon data-theme-icon="system" data-device-icon="laptop" class="size-5" />
+          <TabletIcon data-theme-icon="system" data-device-icon="tablet" class="hidden size-5" />
+          <PhoneIcon data-theme-icon="system" data-device-icon="phone" class="hidden size-5" />
+          <LightIcon data-theme-icon="light" class="hidden size-5" />
+          <DarkIcon data-theme-icon="dark" class="hidden size-5" />
+        </button>
+
         <div class="hidden items-center gap-2 lg:flex">
           <a href={repoUrl} target="_blank" rel="noopener noreferrer">
             <Button variant="secondary">
-              <svg slot="icon" viewBox="0 0 24 24" fill="currentColor" class="size-4">
-                <path d="M23 12L15.9289 19.0711L14.5147 17.6569L20.1716 12L14.5147 6.34317L15.9289 4.92896L23 12ZM3.82843 12L9.48528 17.6569L8.07107 19.0711L1 12L8.07107 4.92896L9.48528 6.34317L3.82843 12Z"></path>
-              </svg>
+              <CodeIcon slot="icon" class="size-4" />
               View source
             </Button>
           </a>
@@ -80,9 +98,7 @@ import GridNode from "./ui/GridNode.astro";
             <div class="p-3">
               <a href={repoUrl} target="_blank" rel="noopener noreferrer">
                 <Button variant="secondary" class="w-full">
-                  <svg slot="icon" viewBox="0 0 24 24" fill="currentColor" class="size-4">
-                    <path d="M23 12L15.9289 19.0711L14.5147 17.6569L20.1716 12L14.5147 6.34317L15.9289 4.92896L23 12ZM3.82843 12L9.48528 17.6569L8.07107 19.0711L1 12L8.07107 4.92896L9.48528 6.34317L3.82843 12Z"></path>
-                  </svg>
+                  <CodeIcon slot="icon" class="size-4" />
                   View source
                 </Button>
               </a>
@@ -100,6 +116,26 @@ import GridNode from "./ui/GridNode.astro";
 </div>
 
 <script>
+  import {
+    applyThemeClass,
+    getStoredTheme,
+    getThemeLabel,
+    setStoredTheme,
+    type Theme,
+  } from "../lib/theme";
+
+  const themeOrder: Theme[] = ["system", "light", "dark"];
+
+  type DeviceType = "phone" | "tablet" | "laptop";
+
+  function getDeviceType(): DeviceType {
+    const userAgent = navigator.userAgent;
+    if (/iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(userAgent)) return "tablet";
+    if (/Mobi|iPhone|iPod|Windows Phone/i.test(userAgent)) return "phone";
+    if (navigator.maxTouchPoints > 1 && /Macintosh/i.test(userAgent)) return "tablet";
+    return "laptop";
+  }
+
   function initNavbar(root: HTMLElement) {
     if (root.dataset.initialized) return;
     root.dataset.initialized = "true";
@@ -110,31 +146,61 @@ import GridNode from "./ui/GridNode.astro";
     const icon = root.querySelector<SVGElement>("[data-menu-icon]");
     const iconOpen = root.querySelector("[data-icon-open]");
     const iconClosed = root.querySelector("[data-icon-closed]");
-    if (!button || !menu || !overlay || !icon) return;
+    const themeButton = root.querySelector<HTMLButtonElement>("[data-theme-button]");
+    const themeIcons = Array.from(root.querySelectorAll<SVGElement>("[data-theme-icon]"));
 
     let isOpen = false;
 
     function setOpen(next: boolean) {
+      if (!button || !menu || !overlay || !icon) return;
       isOpen = next;
-      button!.setAttribute("aria-expanded", String(next));
-      menu!.classList.toggle("opacity-0", !next);
-      menu!.classList.toggle("scale-95", !next);
-      menu!.classList.toggle("-translate-y-2", !next);
-      menu!.classList.toggle("pointer-events-none", !next);
-      overlay!.classList.toggle("hidden", !next);
-      icon!.classList.toggle("rotate-90", next);
+      button.setAttribute("aria-expanded", String(next));
+      menu.classList.toggle("opacity-0", !next);
+      menu.classList.toggle("scale-95", !next);
+      menu.classList.toggle("-translate-y-2", !next);
+      menu.classList.toggle("pointer-events-none", !next);
+      overlay.classList.toggle("hidden", !next);
+      icon.classList.toggle("rotate-90", next);
       iconOpen?.classList.toggle("hidden", !next);
       iconClosed?.classList.toggle("hidden", next);
     }
 
-    button.addEventListener("click", () => setOpen(!isOpen));
-    overlay.addEventListener("click", () => setOpen(false));
-    menu.addEventListener("click", () => setOpen(false));
+    if (button && menu && overlay && icon) {
+      button.addEventListener("click", () => setOpen(!isOpen));
+      overlay.addEventListener("click", () => setOpen(false));
+      menu.addEventListener("click", () => setOpen(false));
+    }
+
+    if (themeButton) {
+      const deviceType = getDeviceType();
+
+      function syncTheme(theme: Theme) {
+        themeIcons.forEach((themeIcon) => {
+          const isVisible =
+            themeIcon.dataset.themeIcon === theme &&
+            (theme !== "system" || themeIcon.dataset.deviceIcon === deviceType);
+          themeIcon.classList.toggle("hidden", !isVisible);
+        });
+        themeButton!.setAttribute("aria-label", `Change theme (current: ${getThemeLabel(theme)})`);
+        themeButton!.title = `Theme: ${getThemeLabel(theme)}`;
+      }
+
+      const stored = getStoredTheme();
+      applyThemeClass(stored);
+      syncTheme(stored);
+
+      themeButton.addEventListener("click", () => {
+        const current = getStoredTheme();
+        const next = themeOrder[(themeOrder.indexOf(current) + 1) % themeOrder.length] ?? "system";
+        setStoredTheme(next);
+        syncTheme(next);
+      });
+    }
 
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && isOpen) {
         setOpen(false);
-        button.focus();
+        button?.focus();
       }
     });
   }

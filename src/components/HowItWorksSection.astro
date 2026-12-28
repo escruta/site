@@ -11,6 +11,8 @@ interface Step {
   tags: string[];
 }
 
+const STEP_DURATION_MS = 5000;
+
 const steps: Step[] = [
   {
     id: "sources",
@@ -64,7 +66,11 @@ const steps: Step[] = [
       </p>
     </div>
 
-    <ol class="relative grid grid-cols-1 divide-y divide-gray-200 border-t border-gray-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-gray-800 dark:border-gray-800">
+    <ol
+      class="relative grid grid-cols-1 divide-y divide-gray-200 border-t border-gray-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-gray-800 dark:border-gray-800"
+      data-step-duration={STEP_DURATION_MS}
+      style={`--workflow-step-duration: ${STEP_DURATION_MS}ms; --workflow-cycle-duration: ${STEP_DURATION_MS * steps.length}ms`}
+    >
       <GridNode class="-top-[3px] -left-[3px]" />
       <GridNode class="-top-[3px] -right-[3px]" />
       <GridNode class="-top-[3px] left-1/3 -ml-[3px]" />
@@ -72,24 +78,30 @@ const steps: Step[] = [
       <GridNode class="-bottom-[3px] left-1/3 z-30 -ml-[3px]" />
       <GridNode class="-bottom-[3px] left-2/3 z-30 -ml-[3px]" />
 
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gray-200 dark:bg-gray-800"
+      >
+        <span class="workflow-steps-progress block h-full w-full origin-left bg-gray-400/70 dark:bg-gray-600/70" />
+      </span>
+
       {steps.map((step, index) => (
         <li
           class={cn(
-            "how-it-works-step group relative flex flex-col p-6 transition-colors duration-200 hover:bg-gray-50/70 md:py-10 dark:hover:bg-gray-900/35",
+            "how-it-works-step group relative flex flex-col p-6 transition-colors duration-300 hover:bg-gray-50/60 md:py-10 dark:hover:bg-gray-900/30",
             index === 0 && "md:pr-8 md:pl-12 lg:pr-10 lg:pl-12",
             index > 0 && index < steps.length - 1 && "md:px-8 lg:px-10",
             index === steps.length - 1 && "md:pr-12 md:pl-8 lg:pr-12 lg:pl-10",
           )}
           data-how-it-works-step
-          style={`--reveal-delay: ${index * 0.12}s;`}
         >
           <span
             aria-hidden="true"
-            class="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-blue-500 opacity-0 transition-opacity duration-200 group-hover:opacity-100 dark:bg-blue-400"
+            class="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gray-200 transition-colors duration-700 group-data-[active=true]:bg-blue-500 dark:bg-gray-800 dark:group-data-[active=true]:bg-blue-400"
           />
 
           <div class="flex items-center justify-between gap-3">
-            <span class="flex size-8 items-center justify-center rounded-xs border border-blue-200/80 bg-blue-50 text-blue-600 transition-colors duration-200 group-hover:border-blue-300 group-hover:bg-blue-100/80 dark:border-blue-900/80 dark:bg-blue-950/60 dark:text-blue-400 dark:group-hover:border-blue-800 dark:group-hover:bg-blue-900/50">
+            <span class="flex size-8 items-center justify-center rounded-xs border border-blue-200/80 bg-blue-50 text-blue-600 dark:border-blue-900/80 dark:bg-blue-950/60 dark:text-blue-400">
               {step.id === "sources" && (
                 <svg viewBox="0 0 24 24" fill="currentColor" class="size-4">
                   <path d="M21 8V20.9932C21 21.5501 20.5552 22 20.0066 22H3.9934C3.44495 22 3 21.556 3 21.0082V2.9918C3 2.45531 3.4487 2 4.00221 2H14.9968L21 8ZM19 9H14V4H5V20H19V9ZM8 7H11V9H8V7ZM8 11H16V13H8V11ZM8 15H16V17H8V15Z"></path>
@@ -107,7 +119,7 @@ const steps: Step[] = [
               )}
             </span>
 
-            <span class="font-mono text-xs font-semibold tracking-wider text-gray-400 tabular-nums transition-colors duration-200 select-none group-hover:text-blue-500 dark:text-gray-500 dark:group-hover:text-blue-400">
+            <span class="font-mono text-xs font-semibold tracking-wider text-gray-400 tabular-nums select-none dark:text-gray-500">
               {step.number}
             </span>
           </div>
@@ -133,52 +145,71 @@ const steps: Step[] = [
 </section>
 
 <style>
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .how-it-works-step {
-      opacity: 0;
-    }
+  .workflow-steps-progress {
+    transform: scaleX(0);
+  }
 
-    .how-it-works-step.is-visible {
-      animation: hero-fade-up 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--reveal-delay, 0s) both;
+  [data-cycling="true"] .workflow-steps-progress {
+    animation: workflow-steps-progress var(--workflow-cycle-duration, 15s) linear infinite;
+  }
+
+  @keyframes workflow-steps-progress {
+    0% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+    96% {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scaleX(1);
     }
   }
 </style>
 
 <script>
-  const initHowItWorksReveal = () => {
-    const steps = document.querySelectorAll<HTMLElement>(
-      "[data-how-it-works-step]:not([data-reveal-initialized])",
+  let cycleTimer: number | undefined;
+
+  const initHowItWorksCycle = () => {
+    const steps = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        "[data-how-it-works-step]:not([data-cycle-initialized])",
+      ),
     );
     if (!steps.length) return;
 
+    window.clearInterval(cycleTimer);
+    cycleTimer = undefined;
+
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (reduceMotion) {
-      steps.forEach((step) => {
-        step.dataset.revealInitialized = "true";
-        step.classList.add("is-visible");
-      });
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
-    );
-
     steps.forEach((step) => {
-      step.dataset.revealInitialized = "true";
-      observer.observe(step);
+      step.dataset.cycleInitialized = "true";
+      if (reduceMotion) delete step.dataset.active;
     });
+
+    if (reduceMotion) return;
+
+    const list = steps[0].closest<HTMLElement>("[data-step-duration]");
+    const duration = Number(list?.dataset.stepDuration) || 3000;
+    let activeIndex = 0;
+
+    const updateActive = () => {
+      steps.forEach((step, index) => {
+        if (index === activeIndex) step.dataset.active = "true";
+        else delete step.dataset.active;
+      });
+
+      activeIndex = (activeIndex + 1) % steps.length;
+    };
+
+    updateActive();
+    if (list) list.dataset.cycling = "true";
+    cycleTimer = window.setInterval(updateActive, duration);
   };
 
-  initHowItWorksReveal();
-  document.addEventListener("astro:after-swap", initHowItWorksReveal);
+  initHowItWorksCycle();
+  document.addEventListener("astro:after-swap", initHowItWorksCycle);
 </script>

@@ -19,11 +19,15 @@ const platforms = ["Linux", "MacOS", "Windows"];
     "bg-white text-gray-900 dark:bg-gray-950 dark:text-white",
   )}
 >
-  <HeroSideHalftoneBackground />
+  <div class="pointer-events-none absolute inset-x-0 top-20 bottom-0">
+    <HeroSideHalftoneBackground />
+  </div>
 
   <div class="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-6 border-x-0 border-gray-200 px-6 pt-36 md:border-x md:px-12 dark:border-gray-800">
-    <GaussianBlurGradientBackground />
-    <DitherHalftoneBackground />
+    <div class="pointer-events-none absolute inset-x-0 top-20 bottom-0">
+      <GaussianBlurGradientBackground />
+      <DitherHalftoneBackground />
+    </div>
 
     <div
       class="relative z-10"

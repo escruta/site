@@ -1,9 +1,15 @@
 ---
 import { cn } from "@/lib/utils";
 
+import { repoUrl } from "../lib/config";
 import DitherHalftoneBackground from "./backgrounds/DitherHalftoneBackground.astro";
 import GaussianBlurGradientBackground from "./backgrounds/GaussianBlurGradientBackground.astro";
 import HeroSideHalftoneBackground from "./backgrounds/HeroSideHalftoneBackground.astro";
+import ChevronIcon from "./icons/ChevronIcon.astro";
+import CodeIcon from "./icons/CodeIcon.astro";
+import Button from "./ui/Button.astro";
+
+const platforms = ["Linux", "MacOS", "Windows"];
 ---
 
 <section
@@ -14,7 +20,7 @@ import HeroSideHalftoneBackground from "./backgrounds/HeroSideHalftoneBackground
 >
   <HeroSideHalftoneBackground />
 
-  <div class="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-6 border-x-0 border-gray-200 px-6 pt-40 md:border-x md:px-12 dark:border-gray-800">
+  <div class="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-6 border-x-0 border-gray-200 px-6 pt-36 md:border-x md:px-12 dark:border-gray-800">
     <GaussianBlurGradientBackground />
     <DitherHalftoneBackground />
 
@@ -39,7 +45,7 @@ import HeroSideHalftoneBackground from "./backgrounds/HeroSideHalftoneBackground
       style="animation: hero-fade-up-scale 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s both"
     >
       <h1 class="max-w-4xl text-center text-5xl leading-12 font-bold tracking-tight text-gray-900 md:text-7xl md:leading-18 dark:text-white">
-        The place where <span class="text-blue-500 dark:text-blue-400">your knowledge lives</span>
+        Turn your knowledge into <span class="text-blue-500 dark:text-blue-400">clear answers</span>
       </h1>
     </div>
 
@@ -48,12 +54,114 @@ import HeroSideHalftoneBackground from "./backgrounds/HeroSideHalftoneBackground
       style="animation: hero-fade-up 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.4s both"
     >
       <p class="-mt-2 max-w-2xl text-center text-lg leading-8 font-semibold tracking-normal text-gray-600 sm:text-xl dark:text-gray-300">
-        Keep your notes, ideas, and documents together, and make them truly useful. Ask questions in
-        your own words, get clear answers, and discover connections you might have missed.{" "}
+        Your notes, ideas, and documents, all in one place. Ask questions in your own words and get
+        clear answers.{" "}
         <span class="font-bold text-gray-900 dark:text-white">
           Learning feels lighter this way.
         </span>
       </p>
     </div>
+
+    <div
+      class="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-3"
+      style="animation: hero-fade-up 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.6s both"
+    >
+      <div class="relative inline-flex" data-download-split>
+        <div class="inline-flex items-stretch rounded-xs shadow-sm shadow-blue-500/30 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-blue-400 focus-within:ring-offset-2 focus-within:ring-offset-white hover:shadow-md hover:ring-2 hover:shadow-blue-500/40 hover:ring-blue-300 hover:ring-offset-1 hover:ring-offset-white dark:shadow-black/20 dark:focus-within:ring-offset-gray-900 dark:hover:ring-blue-500/50 dark:hover:ring-offset-gray-900">
+          <button
+            type="button"
+            class="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-l-xs border-2 border-r-0 border-blue-600 bg-blue-500 px-4 text-sm font-semibold whitespace-nowrap text-white transition-colors duration-200 select-none focus:outline-none active:bg-blue-600 dark:border-blue-500 dark:bg-blue-600 dark:active:bg-blue-700"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" class="size-4" aria-hidden="true">
+              <path d="M11 3H13V13.172L16.293 9.879L17.707 11.293L12 17L6.293 11.293L7.707 9.879L11 13.172V3ZM5 19H19V21H5V19Z"></path>
+            </svg>
+            Download
+          </button>
+          <button
+            type="button"
+            data-download-toggle
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Choose download platform"
+            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-r-xs border-2 border-blue-600 bg-blue-500 text-white transition-colors duration-200 select-none focus:outline-none active:bg-blue-600 dark:border-blue-500 dark:bg-blue-600 dark:active:bg-blue-700"
+          >
+            <ChevronIcon data-download-chevron class="size-3.5 transition-transform duration-200" />
+          </button>
+        </div>
+
+        <div
+          data-download-menu
+          role="menu"
+          aria-label="Download platforms"
+          class="invisible absolute top-full right-0 z-40 mt-2 w-52 translate-y-1 overflow-hidden rounded-xs border border-gray-200 bg-white opacity-0 shadow-lg ring-1 shadow-gray-500/10 ring-gray-500/5 transition-all duration-200 ease-out dark:border-gray-700 dark:bg-gray-900 dark:shadow-black/30 dark:ring-gray-500/10"
+        >
+          <div class="flex flex-col gap-0.5 p-1.5">
+            {platforms.map((platform) => (
+              <div
+                role="menuitem"
+                aria-disabled="true"
+                class="flex w-full cursor-not-allowed items-center justify-between gap-3 rounded-xs px-2.5 py-1.5 text-left text-sm font-medium text-gray-700 select-none dark:text-gray-300"
+              >
+                <span>{platform}</span>
+                <span class="rounded-xs border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[11px] font-semibold text-gray-500 select-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                  Coming Soon
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <a href={repoUrl} target="_blank" rel="noopener noreferrer">
+        <Button variant="secondary">
+          <CodeIcon slot="icon" class="size-4" />
+          View source
+        </Button>
+      </a>
+    </div>
   </div>
 </section>
+
+<script>
+  function initDownloadSplit(root: HTMLElement) {
+    if (root.dataset.initialized) return;
+    root.dataset.initialized = "true";
+
+    const toggle = root.querySelector<HTMLButtonElement>("[data-download-toggle]");
+    const menu = root.querySelector<HTMLElement>("[data-download-menu]");
+    const chevron = root.querySelector<HTMLElement>("[data-download-chevron]");
+    if (!toggle || !menu || !chevron) return;
+
+    let isOpen = false;
+
+    const setOpen = (next: boolean) => {
+      isOpen = next;
+      toggle.setAttribute("aria-expanded", String(next));
+      menu.classList.toggle("invisible", !next);
+      menu.classList.toggle("opacity-0", !next);
+      menu.classList.toggle("translate-y-1", !next);
+      menu.classList.toggle("translate-y-0", next);
+      chevron.classList.toggle("rotate-180", next);
+    };
+
+    toggle.addEventListener("click", () => setOpen(!isOpen));
+
+    document.addEventListener("mousedown", (event) => {
+      if (isOpen && !root.contains(event.target as Node)) setOpen(false);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (isOpen && event.key === "Escape") {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+
+  function initAll() {
+    document.querySelectorAll<HTMLElement>("[data-download-split]").forEach(initDownloadSplit);
+  }
+
+  initAll();
+  document.addEventListener("astro:after-swap", initAll);
+</script>

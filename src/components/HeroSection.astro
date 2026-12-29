@@ -8,6 +8,7 @@ import HeroSideHalftoneBackground from "./backgrounds/HeroSideHalftoneBackground
 import ChevronIcon from "./icons/ChevronIcon.astro";
 import CodeIcon from "./icons/CodeIcon.astro";
 import Button from "./ui/Button.astro";
+import { Tooltip } from "./ui/Tooltip";
 
 const platforms = ["Linux", "MacOS", "Windows"];
 ---
@@ -68,15 +69,17 @@ const platforms = ["Linux", "MacOS", "Windows"];
     >
       <div class="relative inline-flex" data-download-split>
         <div class="inline-flex items-stretch rounded-xs shadow-sm shadow-blue-500/30 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-blue-400 focus-within:ring-offset-2 focus-within:ring-offset-white hover:shadow-md hover:ring-2 hover:shadow-blue-500/40 hover:ring-blue-300 hover:ring-offset-1 hover:ring-offset-white dark:shadow-black/20 dark:focus-within:ring-offset-gray-900 dark:hover:ring-blue-500/50 dark:hover:ring-offset-gray-900">
-          <button
-            type="button"
-            class="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-l-xs border-2 border-r-0 border-blue-600 bg-blue-500 px-4 text-sm font-semibold whitespace-nowrap text-white transition-colors duration-200 select-none focus:outline-none active:bg-blue-600 dark:border-blue-500 dark:bg-blue-600 dark:active:bg-blue-700"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" class="size-4" aria-hidden="true">
-              <path d="M11 3H13V13.172L16.293 9.879L17.707 11.293L12 17L6.293 11.293L7.707 9.879L11 13.172V3ZM5 19H19V21H5V19Z"></path>
-            </svg>
-            Download
-          </button>
+          <Tooltip client:load text="Coming soon" position="left">
+            <button
+              type="button"
+              class="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-l-xs border-2 border-r-0 border-blue-600 bg-blue-500 px-4 text-sm font-semibold whitespace-nowrap text-white transition-colors duration-200 select-none focus:outline-none active:bg-blue-600 dark:border-blue-500 dark:bg-blue-600 dark:active:bg-blue-700"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" class="size-4" aria-hidden="true">
+                <path d="M11 3H13V13.172L16.293 9.879L17.707 11.293L12 17L6.293 11.293L7.707 9.879L11 13.172V3ZM5 19H19V21H5V19Z"></path>
+              </svg>
+              Download
+            </button>
+          </Tooltip>
           <button
             type="button"
             data-download-toggle

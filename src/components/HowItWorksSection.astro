@@ -47,10 +47,10 @@ const steps: Step[] = [
   )}
 >
   <div class="relative mx-auto w-full max-w-6xl border-x-0 border-b border-gray-200 md:border-x dark:border-gray-800">
-    <GridNode class="-top-[3px] -left-[3px]" />
-    <GridNode class="-top-[3px] -right-[3px]" />
-    <GridNode class="-bottom-[3px] -left-[3px]" />
-    <GridNode class="-right-[3px] -bottom-[3px]" />
+    <GridNode class="-top-0.75 -left-0.75" />
+    <GridNode class="-top-0.75 -right-0.75" />
+    <GridNode class="-bottom-0.75 -left-0.75" />
+    <GridNode class="-right-0.75 -bottom-0.75" />
 
     <div class="grid grid-cols-1 md:grid-cols-[5fr_6fr]">
       <div class="flex flex-col gap-6 px-6 py-10 md:justify-between md:gap-10 md:px-10 md:py-12 lg:px-12 lg:py-14">
@@ -70,8 +70,8 @@ const steps: Step[] = [
       </div>
 
       <div class="relative border-gray-200 md:border-l dark:border-gray-800">
-        <GridNode class="-top-[3px] -left-[3px]" />
-        <GridNode class="-bottom-[3px] -left-[3px]" />
+        <GridNode class="-top-0.75 -left-0.75" />
+        <GridNode class="-bottom-0.75 -left-0.75" />
 
         <ol class="relative" data-step-duration={STEP_DURATION_MS}>
           {steps.map((step, index) => (

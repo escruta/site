@@ -7,6 +7,7 @@ import GaussianBlurGradientBackground from "./backgrounds/GaussianBlurGradientBa
 import HeroSideHalftoneBackground from "./backgrounds/HeroSideHalftoneBackground.astro";
 import ChevronIcon from "./icons/ChevronIcon.astro";
 import CodeIcon from "./icons/CodeIcon.astro";
+import TerminalIcon from "./icons/TerminalIcon.astro";
 import Button from "./ui/Button.astro";
 import { Tooltip } from "./ui/Tooltip";
 
@@ -34,13 +35,7 @@ const platforms = ["Linux", "MacOS", "Windows"];
       style="animation: hero-fade-up-scale 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both"
     >
       <span class="inline-flex items-center gap-2 rounded-xs border border-blue-300/90 bg-blue-50/90 px-3 py-1 text-sm font-semibold text-blue-700 shadow-xs shadow-blue-500/10 backdrop-blur-xs select-none dark:border-blue-800/90 dark:bg-blue-950/90 dark:text-blue-300 dark:shadow-black/20">
-        <svg
-          class="size-3.5 text-blue-500 dark:text-blue-400"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-        >
-          <path d="M10.9999 12L3.92886 19.0711L2.51465 17.6569L8.1715 12L2.51465 6.34317L3.92886 4.92896L10.9999 12ZM10.9999 19H20.9999V21H10.9999V19Z"></path>
-        </svg>
+        <TerminalIcon class="size-3.5 text-blue-500 dark:text-blue-400" aria-hidden="true" />
         In development
       </span>
     </div>

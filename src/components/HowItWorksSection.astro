@@ -1,6 +1,10 @@
 ---
 import { cn } from "@/lib/utils";
 
+import ChatIcon from "./icons/ChatIcon.astro";
+import FileTextIcon from "./icons/FileTextIcon.astro";
+import RouteIcon from "./icons/RouteIcon.astro";
+import ToolsIcon from "./icons/ToolsIcon.astro";
 import GridNode from "./ui/GridNode.astro";
 
 interface Step {
@@ -43,86 +47,75 @@ const steps: Step[] = [
   )}
 >
   <div class="relative mx-auto w-full max-w-6xl border-x-0 border-b border-gray-200 md:border-x dark:border-gray-800">
-      <GridNode class="-top-[3px] -left-[3px]" />
-      <GridNode class="-top-[3px] -right-[3px]" />
-      <GridNode class="-bottom-[3px] -left-[3px]" />
-      <GridNode class="-right-[3px] -bottom-[3px]" />
+    <GridNode class="-top-[3px] -left-[3px]" />
+    <GridNode class="-top-[3px] -right-[3px]" />
+    <GridNode class="-bottom-[3px] -left-[3px]" />
+    <GridNode class="-right-[3px] -bottom-[3px]" />
 
-      <div class="grid grid-cols-1 md:grid-cols-[5fr_6fr]">
-        <div class="flex flex-col gap-6 px-6 py-10 md:justify-between md:gap-10 md:px-10 md:py-12 lg:px-12 lg:py-14">
-          <div>
-            <p class="text-xs font-semibold tracking-[0.18em] text-blue-500 uppercase select-none dark:text-blue-400">
-              Workflow
-            </p>
-            <h2 class="mt-4 max-w-2xl text-3xl leading-tight font-bold tracking-tight text-gray-900 lg:text-4xl dark:text-white">
-              From scattered sources to structured understanding
-            </h2>
-          </div>
-          <p class="max-w-md text-base leading-7 text-gray-600 dark:text-gray-400">
-            Every notebook keeps your references, conversations, and study tools connected in one
-            calm workspace.
-          </p>
+    <div class="grid grid-cols-1 md:grid-cols-[5fr_6fr]">
+      <div class="flex flex-col gap-6 px-6 py-10 md:justify-between md:gap-10 md:px-10 md:py-12 lg:px-12 lg:py-14">
+        <div>
+          <span class="inline-flex items-center gap-2 rounded-xs border border-blue-300/90 bg-blue-50/90 px-3 py-1 text-sm font-semibold text-blue-700 shadow-xs shadow-blue-500/10 backdrop-blur-xs select-none dark:border-blue-800/90 dark:bg-blue-950/90 dark:text-blue-300 dark:shadow-black/20">
+            <RouteIcon class="size-3.5 text-blue-500 dark:text-blue-400" aria-hidden="true" />
+            Workflow
+          </span>
+          <h2 class="mt-4 max-w-2xl text-3xl leading-tight font-bold tracking-tight text-gray-900 lg:text-4xl dark:text-white">
+            From scattered sources to structured understanding
+          </h2>
         </div>
+        <p class="max-w-md text-base leading-7 text-gray-600 dark:text-gray-400">
+          Every notebook keeps your references, conversations, and study tools connected in one calm
+          workspace.
+        </p>
+      </div>
 
-        <div class="relative border-gray-200 md:border-l dark:border-gray-800">
-          <GridNode class="-top-[3px] -left-[3px]" />
-          <GridNode class="-bottom-[3px] -left-[3px]" />
+      <div class="relative border-gray-200 md:border-l dark:border-gray-800">
+        <GridNode class="-top-[3px] -left-[3px]" />
+        <GridNode class="-bottom-[3px] -left-[3px]" />
 
-          <ol class="relative" data-step-duration={STEP_DURATION_MS}>
-            {steps.map((step, index) => (
-              <li
+        <ol class="relative" data-step-duration={STEP_DURATION_MS}>
+          {steps.map((step, index) => (
+            <li
+              class={cn(
+                "how-it-works-step group relative grid grid-cols-[2rem_1fr] gap-x-5 border-t border-gray-200 px-6 py-7 transition-colors duration-300 hover:bg-gray-50/60 data-[active=true]:bg-gray-50/60 md:px-10 md:py-10 lg:px-12 lg:py-11 dark:border-gray-800 dark:hover:bg-gray-900/30 dark:data-[active=true]:bg-gray-900/30",
+                index === 0 && "md:border-t-0",
+              )}
+              data-how-it-works-step
+            >
+              <span
+                aria-hidden="true"
                 class={cn(
-                  "how-it-works-step group relative grid grid-cols-[2rem_1fr] gap-x-5 border-t border-gray-200 px-6 py-7 transition-colors duration-300 hover:bg-gray-50/60 data-[active=true]:bg-gray-50/60 md:px-10 md:py-10 lg:px-12 lg:py-11 dark:border-gray-800 dark:hover:bg-gray-900/30 dark:data-[active=true]:bg-gray-900/30",
-                  index === 0 && "md:border-t-0",
+                  "pointer-events-none absolute left-10 w-px -translate-x-1/2 bg-gray-200 transition-colors duration-300 group-data-[active=true]:bg-blue-500 md:left-14 lg:left-16 dark:bg-gray-800 dark:group-data-[active=true]:bg-blue-400",
+                  index === 0 && "top-7 bottom-0 md:top-10 lg:top-11",
+                  index > 0 && index < steps.length - 1 && "inset-y-0",
+                  index === steps.length - 1 && "top-0 h-7 md:h-10 lg:h-11",
                 )}
-                data-how-it-works-step
-              >
-                <span
-                  aria-hidden="true"
-                  class={cn(
-                    "pointer-events-none absolute left-10 w-px -translate-x-1/2 bg-gray-200 transition-colors duration-300 group-data-[active=true]:bg-blue-500 md:left-14 lg:left-16 dark:bg-gray-800 dark:group-data-[active=true]:bg-blue-400",
-                    index === 0 && "top-7 bottom-0 md:top-10 lg:top-11",
-                    index > 0 && index < steps.length - 1 && "inset-y-0",
-                    index === steps.length - 1 && "top-0 h-7 md:h-10 lg:h-11",
-                  )}
-                />
+              />
 
-                <span class="relative z-10 col-start-1 row-start-1 flex size-8 items-center justify-center rounded-xs border border-blue-200/80 bg-blue-50 text-blue-600 transition-colors duration-300 group-data-[active=true]:border-blue-300 group-data-[active=true]:bg-blue-100 group-data-[active=true]:text-blue-700 dark:border-blue-900/80 dark:bg-blue-950 dark:text-blue-400 dark:group-data-[active=true]:border-blue-800 dark:group-data-[active=true]:bg-blue-900 dark:group-data-[active=true]:text-blue-300">
-                  {step.id === "sources" && (
-                    <svg viewBox="0 0 24 24" fill="currentColor" class="size-4">
-                      <path d="M21 8V20.9932C21 21.5501 20.5552 22 20.0066 22H3.9934C3.44495 22 3 21.556 3 21.0082V2.9918C3 2.45531 3.4487 2 4.00221 2H14.9968L21 8ZM19 9H14V4H5V20H19V9ZM8 7H11V9H8V7ZM8 11H16V13H8V11ZM8 15H16V17H8V15Z"></path>
-                    </svg>
-                  )}
-                  {step.id === "chat" && (
-                    <svg viewBox="0 0 24 24" fill="currentColor" class="size-4">
-                      <path d="M5.76282 17H20V5H4V18.3851L5.76282 17ZM6.45455 19L2 22.5V4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V18C22 18.5523 21.5523 19 21 19H6.45455Z"></path>
-                    </svg>
-                  )}
-                  {step.id === "tools" && (
-                    <svg viewBox="0 0 24 24" fill="currentColor" class="size-4">
-                      <path d="M5.32943 3.27158C6.56252 2.8332 7.9923 3.10749 8.97927 4.09446C10.1002 5.21537 10.3019 6.90741 9.5843 8.23385L20.293 18.9437L18.8788 20.3579L8.16982 9.64875C6.84325 10.3669 5.15069 10.1654 4.02952 9.04421C3.04227 8.05696 2.7681 6.62665 3.20701 5.39332L5.44373 7.63C6.02952 8.21578 6.97927 8.21578 7.56505 7.63C8.15084 7.04421 8.15084 6.09446 7.56505 5.50868L5.32943 3.27158ZM15.6968 5.15512L18.8788 3.38736L20.293 4.80157L18.5252 7.98355L16.7574 8.3371L14.6361 10.4584L13.2219 9.04421L15.3432 6.92289L15.6968 5.15512ZM8.97927 13.2868L10.3935 14.7011L5.09018 20.0044C4.69966 20.3949 4.06649 20.3949 3.67597 20.0044C3.31334 19.6417 3.28744 19.0699 3.59826 18.6774L3.67597 18.5902L8.97927 13.2868Z"></path>
-                    </svg>
-                  )}
+              <span class="relative z-10 col-start-1 row-start-1 flex size-8 items-center justify-center rounded-xs border border-blue-200/80 bg-blue-50 text-blue-600 transition-colors duration-300 group-data-[active=true]:border-blue-300 group-data-[active=true]:bg-blue-100 group-data-[active=true]:text-blue-700 dark:border-blue-900/80 dark:bg-blue-950 dark:text-blue-400 dark:group-data-[active=true]:border-blue-800 dark:group-data-[active=true]:bg-blue-900 dark:group-data-[active=true]:text-blue-300">
+                {step.id === "sources" && <FileTextIcon class="size-4" />}
+                {step.id === "chat" && <ChatIcon class="size-4" />}
+                {step.id === "tools" && <ToolsIcon class="size-4" />}
+              </span>
+
+              <div class="col-start-2 row-start-1 flex items-center justify-between gap-4">
+                <h3 class="text-lg font-semibold tracking-tight text-gray-900 dark:text-white">
+                  {step.title}
+                </h3>
+                <span class="font-mono text-xs font-semibold tracking-wider text-gray-400 tabular-nums transition-colors duration-300 select-none group-data-[active=true]:text-blue-600 dark:text-gray-500 dark:group-data-[active=true]:text-blue-400">
+                  {step.number}
                 </span>
+              </div>
 
-                <div class="col-start-2 row-start-1 flex items-center justify-between gap-4">
-                  <h3 class="text-lg font-semibold tracking-tight text-gray-900 dark:text-white">
-                    {step.title}
-                  </h3>
-                  <span class="font-mono text-xs font-semibold tracking-wider text-gray-400 tabular-nums transition-colors duration-300 select-none group-data-[active=true]:text-blue-600 dark:text-gray-500 dark:group-data-[active=true]:text-blue-400">
-                    {step.number}
-                  </span>
-                </div>
-
-                <p class="col-start-2 row-start-2 mt-1.5 text-sm leading-6 text-gray-600 dark:text-gray-400">
-                  {step.description}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
+              <p class="col-start-2 row-start-2 mt-1.5 text-sm leading-6 text-gray-600 dark:text-gray-400">
+                {step.description}
+              </p>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
+  </div>
 </section>
 
 <script>

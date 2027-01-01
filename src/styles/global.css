@@ -131,6 +131,18 @@ input:-webkit-autofill:active {
   }
 }
 
+[data-reveal].is-pending {
+  opacity: 0;
+}
+
+[data-reveal].is-visible {
+  animation: hero-fade-up 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--reveal-delay, 0s) both;
+}
+
+[data-reveal="scale"].is-visible {
+  animation-name: hero-fade-up-scale;
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;

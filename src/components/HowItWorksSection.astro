@@ -14,8 +14,6 @@ interface Step {
   description: string;
 }
 
-const STEP_DURATION_MS = 5000;
-
 const steps: Step[] = [
   {
     id: "sources",
@@ -85,28 +83,27 @@ const steps: Step[] = [
         <GridNode class="-top-0.75 -left-0.75" />
         <GridNode class="-bottom-0.75 -left-0.75" />
 
-        <ol class="relative" data-step-duration={STEP_DURATION_MS}>
+        <ol class="relative">
           {steps.map((step, index) => (
             <li
               class={cn(
-                "how-it-works-step group relative grid grid-cols-[2rem_1fr] gap-x-5 border-t border-gray-200 px-6 py-7 transition-colors duration-300 hover:bg-gray-50/60 data-[active=true]:bg-gray-50/60 md:px-10 md:py-10 lg:px-12 lg:py-11 dark:border-gray-800 dark:hover:bg-gray-900/30 dark:data-[active=true]:bg-gray-900/30",
+                "how-it-works-step group relative grid grid-cols-[2rem_1fr] gap-x-5 border-t border-gray-200 px-6 py-7 transition-colors duration-300 hover:bg-gray-50/60 md:px-10 md:py-10 lg:px-12 lg:py-11 dark:border-gray-800 dark:hover:bg-gray-900/30",
                 index === 0 && "md:border-t-0",
               )}
-              data-how-it-works-step
               data-reveal
               style={`--reveal-delay: ${index * 0.15}s`}
             >
               <span
                 aria-hidden="true"
                 class={cn(
-                  "pointer-events-none absolute left-10 w-px -translate-x-1/2 bg-gray-200 transition-colors duration-300 group-data-[active=true]:bg-blue-500 md:left-14 lg:left-16 dark:bg-gray-800 dark:group-data-[active=true]:bg-blue-400",
+                  "pointer-events-none absolute left-10 w-px -translate-x-1/2 bg-gray-200 transition-colors duration-300 md:left-14 lg:left-16 dark:bg-gray-800",
                   index === 0 && "top-7 bottom-0 md:top-10 lg:top-11",
                   index > 0 && index < steps.length - 1 && "inset-y-0",
                   index === steps.length - 1 && "top-0 h-7 md:h-10 lg:h-11",
                 )}
               />
 
-              <span class="relative z-10 col-start-1 row-start-1 flex size-8 items-center justify-center rounded-xs border border-blue-200/80 bg-blue-50 text-blue-600 transition-colors duration-300 group-data-[active=true]:border-blue-300 group-data-[active=true]:bg-blue-100 group-data-[active=true]:text-blue-700 dark:border-blue-900/80 dark:bg-blue-950 dark:text-blue-400 dark:group-data-[active=true]:border-blue-800 dark:group-data-[active=true]:bg-blue-900 dark:group-data-[active=true]:text-blue-300">
+              <span class="relative z-10 col-start-1 row-start-1 flex size-8 items-center justify-center rounded-xs border border-blue-200/80 bg-blue-50 text-blue-600 transition-colors duration-300 dark:border-blue-900/80 dark:bg-blue-950 dark:text-blue-400">
                 {step.id === "sources" && <FileTextIcon class="size-4" />}
                 {step.id === "chat" && <ChatIcon class="size-4" />}
                 {step.id === "tools" && <ToolsIcon class="size-4" />}
@@ -116,7 +113,7 @@ const steps: Step[] = [
                 <h3 class="text-lg font-semibold tracking-tight text-gray-900 dark:text-white">
                   {step.title}
                 </h3>
-                <span class="font-mono text-xs font-semibold tracking-wider text-gray-400 tabular-nums transition-colors duration-300 select-none group-data-[active=true]:text-blue-600 dark:text-gray-500 dark:group-data-[active=true]:text-blue-400">
+                <span class="font-mono text-xs font-semibold tracking-wider text-gray-400 tabular-nums transition-colors duration-300 select-none group-hover:text-blue-600 dark:text-gray-500 dark:group-hover:text-blue-400">
                   {step.number}
                 </span>
               </div>
@@ -133,45 +130,6 @@ const steps: Step[] = [
 </section>
 
 <script>
-  let cycleTimer: number | undefined;
-
-  const initHowItWorksCycle = () => {
-    const steps = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        "[data-how-it-works-step]:not([data-cycle-initialized])",
-      ),
-    );
-    if (!steps.length) return;
-
-    window.clearInterval(cycleTimer);
-    cycleTimer = undefined;
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    steps.forEach((step) => {
-      step.dataset.cycleInitialized = "true";
-      if (reduceMotion) delete step.dataset.active;
-    });
-
-    if (reduceMotion) return;
-
-    const list = steps[0].closest<HTMLElement>("[data-step-duration]");
-    const duration = Number(list?.dataset.stepDuration) || 3000;
-    let activeIndex = 0;
-
-    const updateActive = () => {
-      steps.forEach((step, index) => {
-        if (index === activeIndex) step.dataset.active = "true";
-        else delete step.dataset.active;
-      });
-
-      activeIndex = (activeIndex + 1) % steps.length;
-    };
-
-    updateActive();
-    cycleTimer = window.setInterval(updateActive, duration);
-  };
-
   const initHowItWorksReveal = () => {
     const reveals = Array.from(
       document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-reveal-initialized])"),
@@ -203,10 +161,6 @@ const steps: Step[] = [
     });
   };
 
-  initHowItWorksCycle();
   initHowItWorksReveal();
-  document.addEventListener("astro:after-swap", () => {
-    initHowItWorksCycle();
-    initHowItWorksReveal();
-  });
+  document.addEventListener("astro:after-swap", initHowItWorksReveal);
 </script>
